@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>清格物 · 经典题库 · 模拟习题 · 考试真题</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./review.css" />
+    <link rel="stylesheet" href="./account.css" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="./physics-icon.svg" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <img class="logo" src="./physics-icon.svg" width="44" height="44" alt="" />
+        <b class="brand">清格物</b>
+        <nav id="sources" aria-label="选择题库">
+          <a href="#tsinghua" aria-current="page" aria-label="经典题库">
+            经典题库
+            <small>…</small>
+          </a>
+          <a href="#workbook" aria-label="模拟习题">
+            模拟习题
+            <small>…</small>
+          </a>
+          <a href="#exams" aria-label="考试真题">
+            考试真题
+            <small>… 卷</small>
+          </a>
+        </nav>
+        <div class="spacer"></div>
+        <nav id="reviewLinks" aria-label="复习记录">
+          <button id="mistakes" aria-haspopup="dialog" aria-controls="review">
+            错题本<small id="mistakeCount">0</small>
+          </button>
+          <button id="favorites" aria-haspopup="dialog" aria-controls="review">
+            收藏夹<small id="favoriteCount">0</small>
+          </button>
+        </nav>
+        <button id="menu" class="mobile" aria-label="题目目录" aria-expanded="false"><span>题目</span>目录</button>
+        <button id="help" class="wide" aria-label="使用说明"><span>使用说明</span></button>
+        <button id="myAccount" aria-label="我的学习中心" aria-haspopup="dialog"><span id="avatar"></span>我的</button>
+      </div>
+    </header>
+    <div id="guestNote" hidden>
+      <div class="shell"><span><strong>游客模式</strong>经典题库 · 力学<span class="guest-detail">　练习记录仅保存在此浏览器</span></span>
+      <a href="./login.html#register">注册</a></div>
+    </div>
+    <div id="storage" role="status"></div>
+    <main class="shell">
+      <aside id="side">
+        <div class="filters">
+          <div class="row">
+            <h2>题目目录</h2>
+            <span class="spacer"></span>
+            <small id="syncState">连接中</small>
+            <button id="whole" class="mini">全部 … 题</button>
+          </div>
+          <label class="find">
+            <svg viewBox="0 0 24 24" class="ico">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              type="search"
+              id="search"
+              maxlength="256"
+              aria-label="搜索题目"
+              placeholder="搜索关键词或题号"
+            />
+          </label>
+          <div id="matchHint" role="status"></div>
+          <div id="examScope" hidden>
+            <select id="whichExam" aria-label="按试卷筛选">
+              <option value="">全部试卷</option>
+            </select>
+            <button>整卷目录</button>
+          </div>
+        </div>
+        <nav id="tree" aria-label="按分类筛选"></nav>
+        <div class="filters sub">
+          <div class="row">
+            <h2 id="scope">全部题目</h2>
+            <span class="spacer"></span>
+            <span id="hit" class="pill" aria-live="polite"></span>
+          </div>
+          <div class="row choices-filter">
+            <select id="kind" aria-label="选择题型">
+              <option value="">全部题型</option>
+            </select>
+            <select id="difficulty" aria-label="选择难度">
+              <option value="">全部难度</option>
+            </select>
+          </div>
+          <div class="row">
+            <select id="topic" aria-label="选择知识点">
+              <option value="">全部知识点</option>
+            </select>
+          </div>
+          <div class="study-progress" role="status" title="按当前章节、试卷和搜索条件统计。正确率为答对题数除以已做题数。">
+            <div class="progress-summary">
+              <span>已做 <strong id="doneCount">0</strong> / <span id="scopeTotal">0</span> 题</span>
+              <span>正确率 <strong id="accuracy">—</strong></span>
+            </div>
+            <progress id="completion" aria-label="答题进度" max="1" value="0"></progress>
+          </div>
+          <div class="tabs" id="tabs" role="group" aria-label="筛选题目">
+            <button class="on" aria-pressed="true">全部</button>
+            <button>已做</button>
+            <button>未做</button>
+            <button>错题</button>
+            <button>收藏</button>
+          </div>
+        </div>
+        <nav id="list" aria-label="题目列表"></nav>
+        <div class="asidefoot">
+          <button id="clear">清除筛选</button>
+          <button id="clearRecords" disabled title="清除当前目录的答题记录">清除记录</button>
+        </div>
+      </aside>
+      <div id="examNav" hidden>
+        <button id="examIndex">整卷目录</button>
+        <button id="examPractice">按知识点练习</button>
+      </div>
+      <section id="shelf" hidden>
+        <div class="shelf-head">
+          <h2>
+            考试真题
+            <span id="sheetCount"></span>
+          </h2>
+          <div class="shelf-filter">
+            <input type="search" id="exFind" maxlength="256" placeholder="关键词、教师或学期" aria-label="按关键词检索试卷" />
+            <select id="exFilter0" aria-label="课程"></select>
+            <select id="exFilter1" aria-label="考试类型"></select>
+            <select id="exFilter2" aria-label="学期"></select>
+            <button id="exReset">清除</button>
+          </div>
+        </div>
+        <div id="sheetResults"></div>
+      </section>
+
+      <section id="area">
+        <article class="paper loading" role="status">
+          <h2>正在载入题库…</h2>
+          <p>请通过多用户版服务访问题库。首次使用请双击「启动题库.bat」。</p>
+        </article>
+      </section>
+    </main>
+    <dialog id="account" aria-label="我的账号">
+      <div class="account-top">
+        <div><b id="displayName"></b><small id="accountMail"></small></div>
+        <button id="signOut">退出登录</button>
+        <button id="closeAccount" aria-label="关闭">×</button>
+      </div>
+      <div id="accountNav">
+        <button data-panel="learn">学习中心</button>
+        <button data-panel="settings">账号设置</button>
+        <button data-panel="admin" hidden>管理后台</button>
+      </div>
+      <div id="accountNote" role="status"></div>
+      <div id="accountBody"></div>
+    </dialog>
+    <dialog id="review" aria-labelledby="reviewTitle">
+      <div class="review-heading">
+        <h2 id="reviewTitle">错题与收藏</h2>
+        <button id="closeReview" aria-label="关闭清单" autofocus>关闭 ×</button>
+      </div>
+      <div class="review-tools">
+        <div role="group" aria-label="记录类型">
+          <button id="reviewWrong" aria-pressed="true">错题本 <span></span></button>
+          <button id="reviewFav" aria-pressed="false">收藏夹 <span></span></button>
+        </div>
+        <select id="reviewBook" aria-label="按题库查看"></select>
+      </div>
+      <div id="reviewList" aria-live="polite"></div>
+    </dialog>
+    <dialog id="dlg">
+      <div class="row">
+        <h2 id="dtitle"></h2>
+        <span class="spacer"></span>
+        <button id="close">关闭 ×</button>
+      </div>
+      <div id="dbody"></div>
+    </dialog>
+    <div id="glyphs" aria-hidden="true"></div>
+    <dialog id="reader" aria-labelledby="sheetName">
+      <div class="reader-head">
+        <div>
+          <h2 id="sheetName"></h2>
+          <div id="sheetNote"></div>
+        </div>
+        <button id="sheetClose" aria-label="关闭整卷">关闭</button>
+      </div>
+      <div class="reader-tools">
+        <select id="sheetPage" aria-label="跳转到本卷题目"></select>
+        <button id="sheetPrev" aria-label="上一题">‹</button>
+        <button id="sheetNext" aria-label="下一题">›</button>
+        <span class="spacer"></span>
+        <button id="sheetMode">展开全部解析</button>
+      </div>
+      <div tabindex="0" id="pageStack"></div>
+    </dialog>
+    <noscript>练习题库需要启用 JavaScript。</noscript>
+  </body>
+</html>

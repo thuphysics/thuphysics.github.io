@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>清格物 · 登录</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./physics-icon.svg">
+  <link rel="stylesheet" href="./login.css">
+  <script type="module" src="./login.js"></script>
+</head>
+<body>
+  <main>
+    <section class="cover">
+      <div class="brand"><img src="./physics-icon.svg" width="40" height="40" alt="">清格物</div>
+      <svg class="orbits" viewBox="0 0 440 320" fill="none" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M0 24V0H24" stroke="#80c7d9" stroke-opacity=".14"/>
+          </pattern>
+          <radialGradient id="core" cx=".35" cy=".3" r=".75">
+            <stop stop-color="#ffffd2"/><stop offset=".55" stop-color="#ffd684"/><stop offset="1" stop-color="#eb9860"/>
+          </radialGradient>
+          <radialGradient id="halo"><stop stop-color="#fed684" stop-opacity=".24"/><stop offset="1" stop-color="#ffd684" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect x="4" y="4" width="432" height="312" fill="url(#grid)"/>
+        <g stroke="#85c7da" opacity=".6" stroke-width=".85">
+          <path d="M24 178H417m-7-4 7 4-7 4M176 290V23m-4 7 4-7 4 7"/>
+          <circle cx="176" cy="178" r="115" stroke-dasharray="2 6"/>
+        </g>
+        <g stroke="#8de3d0" transform="rotate(-23 220 160)">
+          <ellipse cx="220" cy="160" rx="185" ry="96" stroke-width="1.8"/>
+          <ellipse cx="220" cy="160" rx="160" ry="75" opacity=".4"/>
+          <ellipse cx="220" cy="160" rx="135" ry="54" opacity=".23"/>
+          <path d="M220 64H258l-8-4m8 4-8 4" stroke-width="1.4"/>
+        </g>
+        <path d="M176 178L296 48 296 178" stroke="#c3e9f4" stroke-dasharray="4 4"/>
+        <path d="M176 178 296 48m-9 3 9-3-2 9" stroke="#d4f8f4" stroke-width="1.5"/>
+        <path d="M224 178A48 48 0 0 0 208 143" stroke="#ffde9a"/>
+        <path d="M296 48l66 1-8-4m8 4-8 4" stroke="#ffde9a" stroke-width="2"/>
+        <g fill="#b3d4df" font-family="Georgia" font-size="16" font-style="italic">
+          <text x="405" y="197">x</text><text x="156" y="30">y</text><text x="216" y="116">r</text>
+          <text x="232" y="162" fill="#ffde9a">θ</text><text x="332" y="39" fill="#ffde9a">v</text>
+        </g>
+        <circle cx="176" cy="178" r="68" fill="url(#halo)"/>
+        <circle cx="176" cy="178" r="17" fill="url(#core)"/>
+        <circle cx="296" cy="48" r="8" fill="#96ebdc" stroke="#effffb" stroke-width="2"/>
+      </svg>
+      <div class="facts"><span><b>3,225</b> 道练习题</span><i></i><span><b>18</b> 份试卷</span></div>
+      <p class="subtitle">经典题库　·　模拟习题　·　考试真题</p>
+    </section>
+    <section class="entry">
+      <div id="modes" hidden>
+        <button data-mode="login">登录</button><button data-mode="register">注册</button>
+      </div>
+      <h1 id="title">邮箱登录</h1>
+      <p id="hint"></p>
+      <form id="entry" method="post" hidden>
+        <label id="nickname">昵称<input name="name" maxlength="24" autocomplete="nickname" placeholder="在题库中显示的名字"></label>
+        <label id="address">邮箱<input name="email" type="email" required maxlength="254" autocomplete="username" placeholder="name@example.com"></label>
+        <label id="credential" hidden>邮件验证码<input name="code" minlength="6" maxlength="10" pattern="[0-9]{6,10}" inputmode="numeric" autocomplete="one-time-code" placeholder="输入邮件中的验证码"></label>
+        <label id="passwordRow"><span id="pwLabel">密码</span>
+          <span class="pw"><input name="password" required type="password" minlength="10" maxlength="128" autocomplete="current-password" placeholder="至少 10 个字符">
+            <button type="button" id="revealPw">显示</button></span>
+        </label>
+        <div id="options">
+          <label><input type="checkbox" name="remember">在此设备保持登录</label>
+          <button type="button" id="forgot">忘记密码</button>
+        </div>
+        <p role="alert" id="error"></p>
+        <button class="primary" type="submit" id="submit">登录</button>
+        <button type="button" id="resend" hidden>重新发送验证码</button>
+        <button type="button" id="back" hidden>返回登录</button>
+      </form>
+      <a id="guestLink" href="./">返回游客练习</a>
+      <p id="service" role="status" hidden></p>
+      <details>
+        <summary>账号与数据说明</summary>
+        <p>邮箱用于登录，昵称用于显示。管理员可以查看注册邮箱、昵称、登录时间和已做题数。作答、草稿、错题和收藏保存在服务器，可跨设备使用。</p>
+        <p>注册和重设密码时，我们会发送一封验证邮件。可在账号设置中更改密码或注销普通账号。注销会删除该账号和在线学习记录。</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

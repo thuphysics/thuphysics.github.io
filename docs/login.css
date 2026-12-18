@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:38px 22px;color:#19364a;background:#eff4f5;font:15px/1.65 'Microsoft YaHei','PingFang SC',system-ui,sans-serif}
+main{width:min(980px,100%);display:grid;grid-template-columns:47% 1fr;border:1px solid #d8e5e8;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 24px 76px #14384b12}
+.cover{display:flex;flex-direction:column;padding:44px 40px;justify-content:center;color:#fff;background:radial-gradient(ellipse at 80% 35%,#1c5062,transparent 65%),#112f47}
+.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:700;letter-spacing:1px}
+.orbits{width:calc(100% + 30px);margin:40px -15px 34px}
+.facts{display:flex;align-items:center;gap:24px;color:#d1e1e6;font-size:14px}
+.facts b{font:600 28px/1.4 system-ui;color:#fff;margin-right:4px;font-variant-numeric:tabular-nums}
+.facts i{height:20px;border-left:1px solid #557384}
+.subtitle{font-size:14px;color:#addaec;margin:9px 0 0}
+.entry{padding:46px clamp(34px,5vw,70px);align-self:center;min-width:0}
+h1{font-size:25px;margin:0 0 6px;line-height:1.4}
+p{margin:0;color:#587182;font-size:14px;overflow-wrap:anywhere}
+#hint{margin-bottom:21px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;color:#036e70;font-weight:600}
+button:hover{color:#064748}
+button:disabled{cursor:wait;opacity:.62}
+button:focus-visible,input:focus{outline:3px solid #93d8cc;outline-offset:2px}
+#modes{display:flex;gap:30px;border-bottom:1px solid #dfe7e9;margin-bottom:29px}
+#modes button{color:#688092;font-size:16px;padding:0 3px 9px;border-bottom:3px solid transparent;margin-bottom:-1px}
+#modes button[aria-pressed=true]{color:#036e70;border-color:#03857c}
+form>label{display:block;font-size:14px;font-weight:600;margin-bottom:15px}
+input:not([type=checkbox]){display:block;border:1px solid #ccdbe0;padding:11px 13px;border-radius:9px;width:100%;font-weight:400;font-size:15px;margin-top:5px;background:#fcfdfd}
+input::placeholder{color:#8496a3}
+.pw{display:block;position:relative}
+input[type=password],.pw input{padding-right:60px!important}
+.pw button{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:13px}
+#options{display:flex;justify-content:space-between;align-items:center;color:#536b7c;font-size:13px;margin:10px 0 23px}
+#options label{display:flex;align-items:center;gap:6px}
+input[type=checkbox]{margin:0;width:16px;height:16px;accent-color:#047970}
+.primary{display:block;background:#006e70;color:white;width:100%;padding:12px;border-radius:9px;font-size:16px;margin-top:18px}
+.primary:hover{background:#01595b;color:white}
+#error:not(:empty){color:#ac3037;margin:12px 0;font-size:14px}
+details{font-size:13px;color:#668092;margin-top:23px}
+details p{font-size:13px;margin-top:8px}
+summary{cursor:pointer}
+#back{margin-top:14px}
+code{display:block;border-radius:10px;background:#ebf6f5;color:#075d5a;padding:16px 12px;font-size:16px;overflow-wrap:anywhere;margin-bottom:12px;text-align:center}
+@media(max-width:800px){
+  .cover{padding:30px 24px}.facts{gap:14px}.facts b{font-size:23px}.subtitle{font-size:12px}
+}
+@media(max-width:690px){
+  body{padding:15px;align-content:center}main{display:block;max-width:445px;border-radius:18px}
+  .cover{padding:22px 24px;position:relative;overflow:hidden;min-height:102px}.brand{font-size:19px;gap:8px}.brand img{width:31px;height:31px}
+  .orbits{position:absolute;width:176px;right:-35px;top:-6px;margin:0;opacity:.58}
+  .facts{font-size:12px;margin-top:6px;gap:12px}.facts b{font-size:15px}.subtitle{display:none}.facts i{height:12px}
+  .entry{padding:26px 24px}h1{font-size:21px}#modes{margin-bottom:22px}code{font-size:14px}
+}
+@media(max-width:380px){body{padding:8px}.entry,.cover{padding:21px 17px}.orbits{width:126px;top:9px}}
+
+#guestLink,#setupEntry{display:inline-block;font-size:14px;margin:16px 12px 0 0;color:#096965;text-decoration:underline;background:transparent;padding:0}
+
+#service{margin-top:14px;padding:12px 14px;background:#fff6e5;color:#7f561c;border-radius:9px}#resend{font-size:14px;float:right;margin-top:14px}#submit:disabled{cursor:not-allowed;background:#607f81}input[readonly]{color:#527087}#error{overflow-wrap:anywhere}

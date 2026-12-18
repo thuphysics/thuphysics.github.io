@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>大学物理题库</title>
+  <defs>
+    <linearGradient id="sky" x1="10%" x2="82%" y1="0" y2="100%">
+      <stop stop-color="#155064"/><stop offset=".52" stop-color="#0d314d"/><stop offset="1" stop-color="#071e39"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#8de8d4"/><stop offset=".55" stop-color="#39969f"/><stop offset="1" stop-color="#237785"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#fff"/><stop offset=".65" stop-color="#edfffb"/><stop offset="1" stop-color="#b0e7e3"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="1" x2=".85" y2="0">
+      <stop stop-color="#40cbbb"/><stop offset="1" stop-color="#a0ffdf"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".32" cy=".23" r=".82">
+      <stop stop-color="#fff1ab"/><stop offset=".48" stop-color="#ffcf65"/><stop offset="1" stop-color="#fa9232"/>
+    </radialGradient>
+    <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="0" y1="77.5" x2="0" y2="104">
+      <stop stop-color="#4debd4"/><stop offset=".32" stop-color="#60ebd6"/>
+      <stop offset=".72" stop-color="#d4fff3"/><stop offset="1" stop-color="#eefff7"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="128" fill="url(#edge)"/>
+  <circle cx="128" cy="128" r="124" fill="url(#sky)"/>
+  <path fill="#b2fff0" d="M69 44Q71 57 83 59Q71 61 69 74Q67 61 55 59Q67 57 69 44Z"/>
+  <path fill="#7ae8da" d="M190 90Q192 100 201 102Q192 104 190 114Q188 104 179 102Q188 100 190 90Z"/>
+  <g transform="rotate(-20 128 83)" fill="none">
+    <ellipse cx="128" cy="83" rx="83" ry="21" stroke="#55ebd7" stroke-width="8.5"/>
+    <circle cx="128" cy="83" r="43" fill="url(#sun)"/>
+    <path d="M80 100.13211A83 21 0 0 0 176 100.13211" stroke="#0e314c" stroke-width="17"/>
+    <path d="M48 77.40506A83 21 0 1 0 208 77.40506" stroke="url(#ring)" stroke-width="8.5"/>
+  </g>
+  <path fill="#20b7b1" d="M31 146 40 149 44 183Q84 183 128 212Q172 183 212 183L216 149 225 146 221 190Q221 193 218 193C183 195 158 207 133 221Q128 224 123 221C98 207 73 195 38 193Q35 193 35 190Z"/>
+  <path fill="url(#paper)" d="M43 134Q42.7 131 46 131Q82 128 120 152Q124 155 124 160V202Q89 177 49 176Z"/>
+  <path fill="url(#leaf)" d="M213 134Q213.3 131 210 131Q174 128 136 152Q132 155 132 160V202Q167 177 207 176Z"/>
+</svg>
