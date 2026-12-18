@@ -10,11 +10,11 @@ const actions = {
 };
 
 // 逐题练习保留原按钮 ID，整卷按每道题的容器定位，避免重复 ID。
-export function questionActions(single = false) {
+export function questionActions(q,single = false) {
   return '<div class="question-actions">' + Object.entries(actions).map(([key, [, , path]]) =>
     `<button${single ? ' id="' + key + '"' : ''} data-list-action="${key}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span></span>
-    </button>`).join('') + '</div>';
+    </button>`).join('') + `<button data-feedback="${esc(q.id)}" aria-label="反馈" title="反馈这道题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8m-8 4h5"/></svg><span>反馈</span></button></div>`;
 }
 
 export function syncQuestionActions(container, q) {

@@ -1,7 +1,7 @@
 import { record } from './bank.js';
 import { progressRows } from './progress.js';
 const day = time => new Date(time+28800000).toISOString().slice(0,10);
-export function learning(meta) {
+export function learning(meta,rows=progressRows()) {
   const stats=meta.libraries.map(({name,slug,count})=>({name,slug,count,done:0,correct:0}));
   const days=Array.from({length:28},(_,i)=>({day:day(Date.now()-(27-i)*86400000),total:0}));
   const chapters=new Map(),tags=new Map(),recent=[];
@@ -10,7 +10,7 @@ export function learning(meta) {
     if(!map.has(name))map.set(name,{name,done:0,correct:0});
     const b=map.get(name);b.done++;if(ok)b.correct++;
   }
-  for (const [id,r] of progressRows().sort((a,b)=>(b[1].updated||0)-(a[1].updated||0))){
+  for (const [id,r] of rows.sort((a,b)=>(b[1].updated||0)-(a[1].updated||0))){
     const q=record(id);
     if(!q)continue;
     const book=stats.find(b=>b.slug===q.slug);

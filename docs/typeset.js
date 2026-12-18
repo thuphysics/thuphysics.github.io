@@ -1,4 +1,15 @@
 import { $, esc } from './common.js';
+import { katex } from './math.js';
+export function customMath(s) {
+  return katex.renderToString(s,{output:'mathml',throwOnError:true,trust:false,maxSize:12,maxExpand:600,strict:'error'});
+}
+export function checkMath(s){
+  const parts=s.split('$');
+  if(!(parts.length%2))throw Error('请检查公式两侧的 $ 是否成对。');
+  for(let i=1;i<parts.length;i+=2)if(!tex[parts[i]]){
+    try{customMath(parts[i]);}catch{throw Error('无法识别公式 $'+parts[i].slice(0,70)+'$，请检查写法。');}
+  }
+}
 const tex = Object.create(null),
   breaks = Object.create(null),
   inlineGroups = Object.create(null);
@@ -13,6 +24,7 @@ export function addMath(values) {
 }
 // 只根据公式的排印尺寸和上下文决定断行，题目的 LaTeX 原文与复制内容保持不变。
 function formulaMetrics(s) {
+  if(!tex[s])return {width:Math.min(40,s.length*.62),height:1.5,complex:false};
   const [, w, h] = tex[s];
   const width = parseFloat(w),
     height = parseFloat(h);
@@ -25,6 +37,9 @@ function formulaMetrics(s) {
   return { width, height, links, complex };
 }
 function mathImage(s) {
+  if(!tex[s]){
+    try{return '<span class="live-math">'+customMath(s)+'</span>';}catch{return esc('$'+s+'$');}
+  }
   const [src, w, h, v] = tex[s];
   const label = esc(s);
   const tag = (source, width, height, align, cls = '') =>
@@ -66,10 +81,11 @@ function words(s) {
 }
 export function inlineText(s) {
   const chunks = s.split('$');
+  if(chunks.length%2===0)return words(s);
   // 图片作为一个整体换行时，浏览器可能把左括号单独留在上一行。
   const opening = [];
   for (let j = 1; j < chunks.length; j += 2) {
-    if (parseFloat(tex[chunks[j]][1]) < 20 && /[（(《【]$/.test(chunks[j - 1])) {
+    if (parseFloat(tex[chunks[j]]?.[1]) < 20 && /[（(《【]$/.test(chunks[j - 1])) {
       opening[j] = chunks[j - 1].slice(-1);
       chunks[j - 1] = chunks[j - 1].slice(0, -1);
     }
@@ -79,12 +95,12 @@ export function inlineText(s) {
       if (j % 2 === 0) return words(t);
       const img = (opening[j] || '') + mathImage(t);
       // 填空题中把较短的“量名 =”与它的答题线放在一起。
-      if (t.trimEnd().endsWith('=') && parseFloat(tex[t][1]) < 15 && chunks[j + 1].startsWith('____')) {
+      if (t.trimEnd().endsWith('=') && parseFloat(tex[t]?.[1]) < 15 && chunks[j + 1].startsWith('____')) {
         const suffix = chunks[j + 1].match(/^____[，。、；：？！）]?/)[0];
         chunks[j + 1] = chunks[j + 1].slice(suffix.length);
         return '<span class="mathend">' + img + words(suffix) + '</span>';
       }
-      if (/^\[　\]/.test(chunks[j + 1]) && parseFloat(tex[t][1]) < 16) {
+      if (/^\[　\]/.test(chunks[j + 1]) && parseFloat(tex[t]?.[1]) < 16) {
         const end = chunks[j + 1].match(/^\[　\][，。；：？！]?/)[0];
         chunks[j + 1] = chunks[j + 1].slice(end.length);
         return '<span class="mathend">' + img + words(end) + '</span>';

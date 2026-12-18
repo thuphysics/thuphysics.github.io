@@ -1,0 +1,86 @@
+#guestContact{margin-left:auto;color:#156964;padding:2px 5px;white-space:nowrap}
+#guestNote .shell>a{white-space:nowrap}
+#account.managing[open]{width:min(950px,96vw);height:min(880px,91dvh)}
+#accountNav{flex-wrap:wrap;gap:2px clamp(7px,2vw,20px)}
+#accountNav button{white-space:nowrap}
+#account .workspace nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 15px}
+#account .workspace nav button{flex:auto}
+#account .workspace nav button[aria-pressed=true]{background:#116a6a;color:white;border-color:#116a6a}
+.work-row,.form-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.work-row{margin-bottom:10px}
+#account .work-row h3{margin:0 auto 0 0}
+#account .work-row select{width:auto;max-width:100%;min-width:0}
+#account .work-row input{flex:1;min-width:130px;margin:0}
+#account .outline,#account .manage-row button,.question-actions [data-feedback]{
+  border:1px solid #cbdde0;border-radius:9px;color:#186262;background:#fff;padding:7px 12px;font-size:14px}
+#account .outline:hover,#account .outline[aria-pressed=true],.question-actions [data-feedback]:hover{background:#e3f5f2;border-color:#73b4af}
+#account .manage-row .danger{background:#fff3f1;border-color:#efd9d7;color:#9f3135}
+#account .outline:disabled,.question-link:disabled{opacity:.6;cursor:default}
+#account .manage-row button{white-space:nowrap}
+#account .manage-row{flex-wrap:wrap}
+#account .manage-row>div:first-child{min-width:135px}
+#account .workspace summary{color:#156965}
+.work-row.pages{justify-content:center;margin-top:14px}
+#account form.editor,.compose form,#account .compose form{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-items:start;margin:14px 0 0}
+#account .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#account .pair label,#account .compose label,#account .editor label{display:block;min-width:0;margin:0;font-weight:500}
+.compose label{display:block;font-size:14px;color:#45616d}
+.compose label small{display:inline!important;margin-left:5px}
+.compose small,#account .compose small,#account .editor small{font-size:13px;line-height:1.65;color:#637785}
+#account .editor :is(input,textarea,select),#account .workspace select,.compose :is(textarea,input[type=file]){
+  display:block;width:100%;max-width:100%;height:auto;resize:vertical;padding:9px 11px;border:1px solid #cfdde3;background:white;
+  border-radius:9px;margin:5px 0 0;font-weight:400;font-family:inherit;font-size:15px;line-height:1.6;color:#193349}
+#account .work-row select{width:auto;margin:0}
+#account .editor select:disabled,#account .editor textarea[readonly]{background:#f4f6f7}
+#account .editor .choices-edit{display:grid;gap:8px;background:#f3f8f8;padding:14px;border-radius:10px}
+#account .choices-edit label{display:flex;align-items:center;gap:8px}
+#account .choices-edit textarea{flex:1;margin:0;min-width:0}
+#account .choices-edit select{width:auto}
+#account .editor details{margin:0}
+#account .editor .preview{border:1px solid #d1e5e2;border-radius:12px;padding:16px;overflow-wrap:anywhere;overflow:auto}
+.live-math{display:inline-block;max-width:100%;overflow:auto hidden;vertical-align:middle}
+.form-foot{justify-content:flex-end}
+.form-foot [role=status]{flex:1;font-size:14px}
+.form-foot .error{color:#aa3034}
+.form-foot .success,#account .editor .access{color:#126b5f}
+.compose .context{margin:10px 0;padding:12px 14px;font-weight:520;color:#0c6465;background:#ecf6f5;border-radius:10px}
+.compose .primary{padding:10px 20px}
+.compose input::file-selector-button{border:none;background:#e3f4f2;border-radius:6px;font-family:inherit;color:#146760;cursor:pointer;padding:6px 12px;margin-right:10px}
+.message{padding:14px 0;border-top:1px solid #e3ecec;overflow-wrap:anywhere}
+.message .work-row{margin-bottom:4px}
+.message .work-row small{margin-left:auto}
+.message-body{white-space:pre-wrap;font-size:15px;line-height:1.65;margin:8px 0}
+.message-body:empty{display:none}
+.mail,.question-link{color:#086b69;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.question-link{padding:4px 0;text-align:left;white-space:normal}
+.message .file{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.chip{background:#fff4df;color:#865608;border-radius:20px;padding:3px 10px;font-size:12px}
+.chip.resolved{color:#096b5b;background:#def4ee}
+.question-actions [data-feedback]{min-width:auto;gap:4px}
+.question-actions [data-feedback] svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#area .meta,#pageStack .meta{flex-wrap:wrap}
+@container(max-width:660px){
+ .question-actions [data-feedback]{padding:5px 9px}
+ .question-actions [data-feedback] svg{display:none}
+ .question-actions button{min-width:auto;padding-inline:8px}
+}
+@container(max-width:475px){
+ #area .question-actions,#pageStack .question-actions{order:2;margin:0 0 0 auto;flex-wrap:wrap}
+ #area .question-kind{flex-basis:auto}
+ #area .question-actions button span{font-size:12px}
+ #area .question-actions button svg{display:none}
+}
+@media(max-width:540px){
+ #account .pair{grid-template-columns:minmax(0,1fr)}
+ #account .outline,#account .manage-row button,#account .workspace nav button{font-size:13px;padding:7px 9px}
+ #accountNav{gap:4px;padding-inline:6px}
+ #accountNav button{font-size:13px;padding-inline:2px}
+ .work-row{gap:7px}
+ #account .manage-row>div:first-child{flex-basis:100%}
+ #account .workspace nav button{white-space:nowrap}
+ #account .bank-filters input{order:3;flex-basis:100%}
+ #account .bank-filters select{flex:1}
+ #dlg:has(.compose){padding:16px}
+ #guestNote .shell{gap:4px}
+ #guestNote strong{margin-right:7px}
+}

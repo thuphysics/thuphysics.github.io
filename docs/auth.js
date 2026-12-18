@@ -20,7 +20,7 @@ export function remember(value){
 }
 let instance;
 async function create(ephemeral) {
-  if(!configured)throw Error('管理员尚未连接邮箱登录服务，暂时可用游客模式练习力学。');
+  if(!configured)throw Error('登录暂时不可用，请稍后重试。');
   const {createClient}=await import('./supabase.js');
   return createClient(projectUrl,publishableKey,{auth:{
     storageKey:ephemeral?key+':once:'+crypto.randomUUID():key,
@@ -42,7 +42,7 @@ export function explain(error) {
   if (messages[error.code])return messages[error.code];
   if (error.status===429)return '请求过于频繁，请稍后重试。';
   if (/fetch|network|timeout|连接/i.test(error.message)) return '网络连接失败，请检查网络后重试。';
-  if (/sending.*email/i.test(error.message)) return '邮件发送失败，请联系管理员检查发信设置。';
+  if (/sending.*email/i.test(error.message)) return '邮件发送失败，请稍后重试或联系我们。';
   if (/[\u4e00-\u9fa5]/.test(error.message))return error.message;
   return '操作未完成，请检查邮箱、验证码和网络连接后重试。';
 }

@@ -14,6 +14,7 @@ import {
 import { addMath, watchLines, choiceResult, inlineText, typeset, explanationHTML } from './typeset.js';
 import { examHome, examLocation, initExams, showExams, cancelSheet } from './exams.js';
 import { get, onListsChanged, initProgress } from './progress.js';
+import { initFeedback } from './community.js';
 import { initAccount } from './account.js';
 import { initReview, questionActions, reviewBar, syncQuestionActions, toggleQuestionList } from './review.js';
 import {
@@ -86,6 +87,7 @@ async function start() {
     showDialog('登录后继续', '<p>'+esc(title)+'需要登录。游客可以练习经典题库中的 '+libraries[0].count+
       ' 道力学题。游客记录留在当前浏览器，与账号记录分开保存。</p><div class="guest-cta"><a href="'+url+'">登录</a><a href="'+url+'#register">注册账号</a></div>');
   }
+  initFeedback();
   if (guest) {
     $('guestNote').hidden=false;
     const button=$('myAccount');
@@ -700,7 +702,7 @@ async function start() {
       q.difficulty +
       '">' +
       q.difficulty +
-      '</span></span>' + questionActions(true) +
+      '</span></span>' + questionActions(q,true) +
       '</div><div class="stem">' +
       body +
       '</div>' +
@@ -823,7 +825,7 @@ async function start() {
     hideExamSide();
     window.scrollTo(0, 0);
   }
-  $('close').onclick = () => $('dlg').close();
+  $('close').onclick = () => { if(!$('dbody').querySelector('form[inert]')) $('dlg').close(); };
   $('list').onclick = (e) => {
     let n = e.target.closest('[data-n]');
     if (n) move(filtered.find((q) => q.number === +n.dataset.n));
@@ -837,7 +839,7 @@ async function start() {
   const reviewHelp = '<p>选中的答案显示蓝色。提交后，正确选项显示绿色，选错的选项显示红色。其他题型可在参考答案下自行判分。已做题会保留作答和判题结果，再次打开时自动展开解析。</p>' +
     '<p>「已做」只统计已判分的题目，未提交的选项和草稿归入「未做」。正确率等于答对题数除以已做题数。切换目录下方的筛选按钮时，统计范围保持不变。</p>' +
     '<p>点「重做」可重新作答当前题。点「清除记录」只清除本人当前目录内的答题记录，保留错题和收藏。登录后，记录随账号同步，点「我的」查看学习中心。游客记录只保存在当前浏览器。</p>' +
-    '<p>每道题右上角都可以收藏、取消收藏、加入或移出错题。点顶部「错题本」或「收藏夹」查看三套题库的记录。点「移除」可从错题本移出该题，保留作答和收藏。选一道题进入复习，用题号右侧的按钮切换题目。点「退出复习」回到普通练习。</p>';
+    '<p>每道题右上角可以收藏、加入错题或提交反馈。登录后在「我的」中选择「联系我们」，可以发送建议或分享资料。点顶部「错题本」或「收藏夹」查看三套题库的记录。点「移除」可从错题本移出该题，保留作答和收藏。选一道题进入复习，用题号右侧的按钮切换题目。点「退出复习」回到普通练习。</p>';
   $('help').onclick = () =>
     selectedBook === 2
       ? showDialog(
@@ -857,10 +859,7 @@ async function start() {
         );
   document.addEventListener('keydown', (e) => {
     if (
-      $('account').open ||
-      $('reader').open ||
-      $('dlg').open ||
-      $('review').open ||
+      document.querySelector('dialog[open]') ||
       (selectedBook === 2 && examHome) ||
       e.target.matches('input,textarea,select') ||
       !now ||

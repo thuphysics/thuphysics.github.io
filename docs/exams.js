@@ -358,7 +358,7 @@ function sheetQuestion(q, i) {
     q.difficulty +
     '</span></span><small>' +
     examOrder(q) +
-    '</small>' + questionActions() + '</div><div class="stem">' +
+    '</small>' + questionActions(q) + '</div><div class="stem">' +
     typeset(q.stem, 'stem') +
     '</div>' +
     figure(q, 'figure') +
@@ -403,6 +403,7 @@ async function openSheet(id, num) {
   try {
     const { paper: p, questions: qs, math } = await getPaper(id);
     if (ticket !== requestId || !active()) return;
+    if(!qs.length)throw Error('这份试卷暂时没有题目。');
     addMath(math);
     examsById.set(id, p);
     $('sheetName').textContent = p.title;

@@ -1,5 +1,6 @@
 import { $, esc } from './common.js';
 import { json, user, changedSession, restart } from './api.js';
+import { contactPage } from './community.js';
 import { saved } from './progress.js';
 
 const rate = (ok,n) => n ? Math.round(ok*1000/n)/10 + '%' : '—';
@@ -51,23 +52,10 @@ function settings() {
       <label>当前密码<input name="current" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
       <label>新密码<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required placeholder="至少 10 个字符"></label>
       <button class="primary">更改密码</button></form></section>
-    <section><h3>我的数据</h3><p>草稿、答题结果、收藏和错题随账号同步。管理员可以看到注册邮箱、昵称、登录时间和已做题数。清除部分作答记录，请在题目目录中筛选后点「清除记录」。</p>
-    ${user.role==='admin'?'':`<details><summary>注销账号</summary><p>这会永久删除当前账号及其在线答题记录、收藏和错题，无法撤销。</p>
+    <section><h3>我的数据</h3><p>草稿、答题结果、收藏和错题随账号同步。管理员可查看注册信息、登录时间、已提交的作答、错题、收藏以及你主动发送的反馈和资料。未提交的草稿仅供自己查看。清除部分作答记录，请在题目目录中筛选后点「清除记录」。</p>
+    ${user.role==='admin'?'':`<details><summary>注销账号</summary><p>这会永久删除当前账号及其在线答题记录、收藏和错题，无法撤销。已提交的反馈和资料会保留。</p>
       <form data-action="delete"><label>当前密码<input name="current" type="password" autocomplete="current-password" required></label>
       <button class="danger">注销并删除记录</button></form></details>`}
-    </section>`;
-}
-
-function admin({users}) {
-  const account = a=>`<div class="manage-row"><div>
-    <b>${esc(a.name)} · ${a.role==='admin'?'管理员':a.disabled?'已停用':'学员'}</b>
-    <small>${esc(a.email)}</small><small>最近登录 ${date(a.lastLogin)} · 已做 ${a.done} 题</small>
-    </div>${a.role==='member'?`<button data-user="${a.id}" data-disable="${!a.disabled}">${a.disabled?'启用':'停用'}</button>`:''}</div>`;
-  return `<div class="metrics admin-metrics">${metric('注册账号',users.length)}
-    ${metric('近 7 天登录',users.filter(u=>u.lastLogin>Date.now()-604800000).length)}
-    ${metric('已停用',users.filter(u=>u.disabled).length)}</div>
-    <section><h3>账号管理</h3><input type="search" id="userSearch" placeholder="搜索昵称或邮箱" aria-label="搜索用户">
-      <div id="people">${users.map(account).join('')}</div>
     </section>`;
 }
 
@@ -91,18 +79,26 @@ export function initAccount({visit,openReview}) {
     panel = next;
     message('');
     for(const b of $('accountNav').children) b.setAttribute('aria-pressed',String(b.dataset.panel===panel));
+    body.scrollTop=0;
     body.innerHTML=empty('正在加载…');
     try {
       await saved();
-      const html = panel === 'settings' ? settings() : panel === 'admin' ?
-        admin(await json('admin')) : learning(await json('learning'));
+      const current=()=>ticket===seq && dialog.open;
+      const openQuestion=q=>{dialog.close();visit(q.slug,'全部',q.id);};
+      dialog.classList.toggle('managing',panel==='admin');
+      if(panel==='admin'){
+        const {manage}=await import('./manager.js');
+        if(current())await manage({body,act,message,current,openQuestion});
+        return;
+      }
+      if(panel==='contact'){
+        if(current())await contactPage({body,act,message,current,openQuestion});
+        return;
+      }
+      const html = panel === 'settings' ? settings() : learning(await json('learning'));
       if (ticket!==seq || !dialog.open) return;
       body.innerHTML=html;
       body.scrollTop=0;
-      if ($('userSearch')) $('userSearch').oninput = e=>{
-        const needle=e.target.value.trim().toLowerCase();
-        for(const row of $('people').children) row.hidden=!row.textContent.toLowerCase().includes(needle);
-      };
     } catch(error) {
       if (seq===ticket) {
         message(error.message,true);
@@ -121,6 +117,9 @@ export function initAccount({visit,openReview}) {
     finally { body.inert=$('accountNav').inert=busy=false; }
   }
   $('myAccount').onclick=()=>{dialog.showModal();show('learn');};
+  if(user.role==='admin'&&sessionStorage.getItem('qgw:admin:bank')){
+    dialog.showModal();show('admin');
+  }
   $('closeAccount').onclick=()=>{if (!busy) dialog.close();};
   dialog.oncancel=e=>{if(busy)e.preventDefault();};
   dialog.onclose=()=>{ticket++;body.replaceChildren();message('');};
@@ -136,15 +135,12 @@ export function initAccount({visit,openReview}) {
     } else if (d.review) {
       dialog.close();
       openReview(d.review);
-    } else if (d.user) {
-      const disabled=d.disable==='true';
-      if (disabled && !confirm('停用后，该用户将无法继续同步或加载新题库。已保存的数据会保留。确认停用？')) return;
-      act(async()=>{await json('admin/disable',{id:d.user,disabled});await show('admin');message(disabled?'账号已停用。':'账号已启用。');});
     }
   };
   body.onsubmit=e=>{
     e.preventDefault();
     const form=e.target, action=form.dataset.action;
+    if(!action)return;
     const data=Object.fromEntries(new FormData(form));
     if (action==='delete' && !confirm('确定永久注销账号并删除所有在线记录吗？')) return;
     act(async()=>{

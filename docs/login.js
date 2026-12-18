@@ -49,7 +49,7 @@ function show(next,notice=''){
   $('revealPw').disabled=!configured;
   if(!configured){
     $('service').hidden=false;
-    $('service').textContent='邮箱服务尚未配置。你可以先返回首页，以游客身份练习力学。';
+    $('service').textContent='登录暂时不可用。你可以先返回首页练习力学。';
   }
 }
 for(const b of $('modes').children)b.onclick=()=>show(b.dataset.mode);

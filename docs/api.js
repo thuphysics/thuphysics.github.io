@@ -22,7 +22,7 @@ async function rpc(name,args={}) {
     if(user)location.replace('./login.html?expired=1');
     throw Object.assign(Error('当前账号已停用或登录已过期，请重新登录。'),{status:403});
   }
-  const text=error.code==='PGRST202'?'请先在 Supabase 中运行题库初始化脚本。':explain(error);
+  const text=error.code==='PGRST202'?'服务正在更新，请稍后再试。':explain(error);
   throw Object.assign(Error(text),{status:error.code==='PT409'?409:status});
 }
 export async function initSession(){
@@ -37,8 +37,40 @@ export async function initSession(){
       });
     }
   }
-  loading=openBank(user?db:null);
+  loading=openBank(user?db:null,configured?readChanges():[]);
+
   return {user};
+}
+async function readChanges(){
+  const client=db||await connection();
+  const {data,error}=await client.rpc('qgw_changes').abortSignal(AbortSignal.timeout(user?12000:5000));
+  if(error&&!user){
+    document.getElementById('storage').textContent='暂时无法更新题目，正在显示随网页保存的力学题。';
+    return [];
+  }
+  if(error) throw Error('暂时无法获取最新题目，请稍后重试。');
+  return data;
+}
+export function community(op,p={}) {
+  if(!user)throw Error('请先登录。');
+  return rpc('community',{op,p});
+}
+export async function sendFeedback(info,file,mime){
+  const {path}=await community('send',{...info,filename:file?.name});
+  if(!path)return true;
+  try{
+    const {error}=await db.storage.from('qgw-feedback').upload(path,file.slice(0,file.size,mime),{contentType:mime,upsert:false});
+    return !error;
+  }catch{return false;}
+}
+export async function downloadFeedback(path,name){
+  const {data,error}=await db.storage.from('qgw-feedback').download(path);
+  if(error)throw Error('附件下载失败，请稍后重试。');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(data);
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 export const getMeta=()=>loading;
 export async function getGlyphs(){await loading;return glyphs();}

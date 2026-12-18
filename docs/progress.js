@@ -1,3 +1,4 @@
+import { record } from './bank.js';
 import { $ } from './common.js';
 import { user, json, changedProgress, onProgress } from './api.js';
 
@@ -10,6 +11,7 @@ export const onAnswerChange = fn => changes.addEventListener('answer',e=>fn(e.de
 export function savedLists() {
   const favorites = [], mistakes = [];
   for (const [id,v] of Object.entries(state)) {
+    if (!record(id)) continue;
     if (v.fav) favorites.push(id);
     if (v.wrong) mistakes.push(id);
   }
