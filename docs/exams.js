@@ -12,6 +12,7 @@ import {
   paperFormulas,
   settleLines,
   choiceResult,
+  answersHTML,
   explanationHTML,
 } from './typeset.js';
 let exams,
@@ -321,13 +322,7 @@ function sheetQuestion(q, i) {
     .join('');
   const ans = choice
     ? choiceResult(correct, (q.answerOption ?? q.options[correct]).replace(/[；。]$/, ''))
-    : q.answers
-        .map((v, j) =>
-          ['填空题', '简答题'].includes(q.type) && q.answers.length > 1
-            ? typeset('(' + (j + 1) + ') ' + v, 'numbered')
-            : typeset(v, 'answer'),
-        )
-        .join('<br>');
+    : answersHTML(q);
   const sol =
     '<div class="sheet-status" hidden><span class="last-grade"></span>' +
     '<button class="plain" data-redo>重做</button></div>' +
@@ -336,7 +331,6 @@ function sheetQuestion(q, i) {
     ans +
     '</p>' + (choice ? '' : selfCheck()) +
     '<div class="method"><h2>解析</h2>' +
-    figure(q, 'solution_figure') +
     explanationHTML(q) +
     '</div><div class="sheet-points">' +
     esc(q.knowledge.join('　·　')) +

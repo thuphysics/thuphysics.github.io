@@ -1,4 +1,4 @@
-import { $, esc } from './common.js';
+import { $, esc, figure } from './common.js';
 import { katex } from './math.js';
 export function customMath(s) {
   return katex.renderToString(s,{output:'mathml',throwOnError:true,trust:false,maxSize:12,maxExpand:600,strict:'error'});
@@ -296,6 +296,13 @@ export function typeset(input, role) {
       .replace(/([\u3400-\u9fff，。：；、（]) +(?=\$)/g, '$1')
       .replace(/\$ +(?=[\u3400-\u9fff，。：；、）])/g, '$');
 
+    if (labelled || role === 'answer') {
+      const item = s.match(/^([（(]\d+[）)])\s*(.+)$/);
+      if (item) {
+        return '<span class="answer-part"><span class="part-index">' + esc(item[1]) +
+          '</span><span class="part-body">' + inlineText(item[2]) + '</span></span>';
+      }
+    }
     if (!s.includes('$')) return paragraph(s);
     if (stem) {
       const hint = s.match(/[【［](积分公式|提示)[，：]?\s*\$(\\int[^$]+)\$[】］]$/);
@@ -363,13 +370,6 @@ export function typeset(input, role) {
       if (!lead || /[：为是]$/.test(lead)) {
         return paragraph(lead) + displayMath([first], tag, unit[0]) + paragraph(suffix.slice(unit[0].length));
       }
-    }
-    if (
-      (role === 'answer' || role === 'numbered') &&
-      first.width >= 22 &&
-      /^[（(]\d+[）)]\s*\$[^$]+\$[。，；]?$/.test(s)
-    ) {
-      return formulaList(s);
     }
 
     if (role === 'answer') {
@@ -640,7 +640,7 @@ export function settleLines(paper) {
   wide.forEach((row) => row.classList.add('split'));
   // 窄屏先按算式结构折行，剩余的长式在本栏内按比例收窄，保留选项字母的固定位置。
   const selector =
-    document.body.dataset.library !== 'tsinghua' ? '.mathrow' : '.choice .mathrow,.answer-option .mathrow';
+    document.body.dataset.library !== 'tsinghua' ? '.mathrow' : '.choice .mathrow,.answer-option .mathrow,.answer-part .mathrow';
   const tight = [...paper.querySelectorAll(selector)].filter((row) => row.clientWidth && overflow(row));
   for (const row of tight) row.classList.add('fit-tex');
   placeStops(paper);
@@ -687,6 +687,71 @@ export function watchLines() {
   settleLines(paper);
   textReflow.observe(paper);
 }
+// 题目原有的分项号只排一次。曲线编号“(2)”本身也可能是填空答案。
+export function answersHTML(q) {
+  const multiple = q.answers.length > 1;
+  const auto = multiple && ['填空题', '简答题'].includes(q.type);
+  return q.answers.map((value, i) => {
+    const label = /^[（(](\d+)[）)]\s*(?=\S)/.exec(value);
+    if (auto && Number(label?.[1]) !== i + 1) value = '(' + (i + 1) + ') ' + value;
+    return typeset(value, multiple ? 'numbered' : 'answer');
+  }).join('<br>');
+}
+
+// 以图和所在段的文字定位，避免题目重排、解析增删段落后错位。
+// 没有明确对应步骤的总览图仍放在开头。同一张图可以用于不同试卷。
+const beforeStep = new Map([
+  ['v329', '根据旋转矢量图'], ['v330', '或者根据旋转矢量图'], ['v331', '根据旋转矢量图'],
+  ['v333', '图中质点先到达'], ['v334', '为相位差'], ['v338', '及初位移'],
+  ['v342', '从旋转矢量图看'], ['s2_3022a', '分别对应'], ['solmech103', '旋转振幅矢量逆时针'],
+  ['v356', '等压线在最上方'], ['v363', '取电荷元'], ['v364', '取图中所示窄条'],
+  ['v367', '再求半圆弧'], ['v370', '为从底面向上量的纬度角'],
+  ['s09a_image18', '再取一个跨过地表'], ['s09a_image24', '板间电势曲线'],
+  ['s09a_image71', '如图作矩形'], ['v384', '曲线的最低点'],
+  ['v387', '如俯视图所示'], ['v388', '故只有径向速度'], ['v390', '如上图'],
+  ['optp8-19a', '一个周期为'], ['optp22-47a', '可进一步标出谱线'],
+  ['optp22-52a', '按末态分组'], ['ex04well1', '图中各曲线'], ['ex14a', '图中从上到下'],
+  ['ex01ts', '图中先画等温段'], ['solopt160', '球面面积不同'],
+]);
+const afterStep = new Map([
+  ['v348', '即得图示波形'], ['s2_3333a', '再各移'], ['s2_3332a', '图形向右移动'],
+  ['s2_5524a', /故曲线从|画图时由/], ['s2_4706a', '沿比等温线更陡'],
+  ['s2_4707a', '因挡环限制'], ['v357', '如图所示'], ['v375', '受力方向如图'],
+  ['help467', '图线关于横轴翻转'], ['sol1016', '如图所示'], ['s_11-331', '以径向直段连接'],
+  ['v389', '图线如图所示'], ['v378', '图像为矩形波'], ['s13a_image1', '两个矩形脉冲'],
+  ['solheat-potential', '按玻耳兹曼分布'], ['elem-th-column', '按玻耳兹曼分布'],
+  ['elem-th-pipe', '稳态下的传热功率'], ['solheat-thermal', '半径越大'],
+]);
+function figurePosition(lines, path, single) {
+  const name = path.split('/').pop().replace(/\.svg$/, '');
+  const before = beforeStep.get(name);
+  const after = afterStep.get(name);
+  const target = before || after;
+  if (target) {
+    const i = lines.findIndex((s) => typeof target === 'string' ? s.includes(target) : target.test(s));
+    if (i >= 0) return before ? i : i + 1;
+  }
+  if (single || name === 'v366') {
+    const i = lines.findIndex((s) => /如下图|图如下所示|以下旋转矢量图/.test(s));
+    if (i >= 0) return i + 1;
+  }
+  return 0;
+}
 export function explanationHTML(q) {
-  return typeset(q.explanation, 'method');
+  const images = q.solution_figures || [];
+  if (!images.length) return typeset(q.explanation, 'method');
+  const lines = q.explanation.split('\n');
+  const groups = new Map();
+  images.forEach((path, index) => {
+    const at = figurePosition(lines, path, images.length === 1);
+    if (!groups.has(at)) groups.set(at, []);
+    groups.get(at).push(index);
+  });
+  let html = '', start = 0;
+  for (const at of [...groups.keys()].sort((a, b) => a - b)) {
+    if (at > start) html += typeset(lines.slice(start, at).join('\n'), 'method');
+    html += figure(q, 'solution_figure', groups.get(at));
+    start = at;
+  }
+  return html + typeset(lines.slice(start).join('\n'), 'method');
 }

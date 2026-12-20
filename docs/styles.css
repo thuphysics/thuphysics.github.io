@@ -3157,3 +3157,43 @@ main.shell:has(#examNav:not([hidden])) #side {
     padding-inline: 4px;
   }
 }
+
+/* 题文和分项靠左，行间公式和插图保留居中。 */
+:is(#area, #pageStack) .paper :is(.stem, .answer, .method p:not(.display-equation)),
+:is(#area, #pageStack) .paper :is(#solution, .sheetSolution) > p,
+:is(#area, #pageStack) .paper .answer-part,
+:is(#area, #pageStack) .paper .answer-part .mathend:has(> .split) {
+  text-align: left;
+  text-align-last: left;
+}
+:is(#area, #pageStack) .paper .answer-part {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: baseline;
+  gap: .3em;
+  vertical-align: middle;
+}
+.answer-part > .part-index {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.answer-part > .part-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is(#area, #pageStack) .paper .display-equation.eq-list,
+:is(#area, #pageStack) .paper .eq-list .eq-piece {
+  justify-content: flex-start;
+}
+:is(#area, #pageStack) .paper :is(.eq-list, .paper-series.numbered) {
+  margin-inline-start: 0;
+  text-align: left;
+  text-align-last: left;
+}
+:is(#area, #pageStack) .paper .method :is(.figure, .panels) {
+  break-inside: avoid;
+}
+:is(#area, #pageStack) .paper .method p:has(+ .figure, + .panels) {
+  break-after: avoid;
+}

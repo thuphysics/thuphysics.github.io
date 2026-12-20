@@ -29,12 +29,13 @@ export function pic(q, src, desc) {
     '">'
   );
 }
-export function figure(q, k) {
+export function figure(q, k, indices) {
   const src = k === 'figure' ? q.figures : q.solution_figures;
   if (!src.length) return '';
   const kind = k === 'figure' ? '图' : '解析图';
-  const imgs = src.map((f, i) => pic(q, f, kind + (src.length > 1 ? '（' + (i + 1) + '）' : ''))).join('');
-  return src.length === 1 ? imgs : '<div class="panels">' + imgs + '</div>';
+  const selected = indices ?? src.map((_, i) => i);
+  const imgs = selected.map((i) => pic(q, src[i], kind + (src.length > 1 ? '（' + (i + 1) + '）' : ''))).join('');
+  return selected.length === 1 ? imgs : '<div class="panels">' + imgs + '</div>';
 }
 export function showFigure(img) {
   showDialog(img.alt, '<img alt="' + esc(img.alt) + '" src="' + img.src + '">');

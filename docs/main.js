@@ -11,7 +11,7 @@ import {
   problem,
   hideExamSide,
 } from './common.js';
-import { addMath, watchLines, choiceResult, inlineText, typeset, explanationHTML } from './typeset.js';
+import { addMath, watchLines, choiceResult, inlineText, typeset, answersHTML, explanationHTML } from './typeset.js';
 import { examHome, examLocation, initExams, showExams, cancelSheet } from './exams.js';
 import { get, onListsChanged, initProgress } from './progress.js';
 import { initFeedback } from './community.js';
@@ -630,13 +630,7 @@ async function start() {
         : '';
     let answers = choice
       ? choiceResult(correct, (q.answerOption ?? q.options[correct]).replace(/[；。]$/, ''))
-      : q.answers
-          .map((v, j) =>
-            ['填空题', '简答题'].includes(q.type) && q.answers.length > 1
-              ? typeset('(' + (j + 1) + ') ' + v, 'numbered')
-              : typeset(v, 'answer'),
-          )
-          .join('<br>');
+      : answersHTML(q);
 
     let sol = answer
       ? '<section id="solution"><div class="row"><h2>参考答案</h2>' +
@@ -647,7 +641,6 @@ async function start() {
         (choice ? '' : selfCheck()) +
         tags(q) +
         '<div class="method"><h2>解析</h2>' +
-        figure(q, 'solution_figure') +
         explanationHTML(q) +
         '</div></section>'
       : '';
