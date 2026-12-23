@@ -3197,3 +3197,20 @@ main.shell:has(#examNav:not([hidden])) #side {
 :is(#area, #pageStack) .paper .method p:has(+ .figure, + .panels) {
   break-after: avoid;
 }
+
+/* 字形可能贴着 SVG 边界。只放开公式外框，保留内部伸缩符号的裁剪。 */
+svg.tex {
+  overflow: visible;
+}
+/* 把首尾空隙留在滚动区内，给斜体和矢量箭头留出绘制空间。 */
+.mathrow {
+  padding-inline: 0.12em 0.25em;
+}
+.mathrow > svg.tex {
+  margin-inline: 0;
+}
+/* 行间公式已有外侧留白，维持原来的居中位置和可用宽度。 */
+.eq-piece > .mathrow {
+  box-sizing: content-box;
+  margin-inline: -0.12em -0.25em;
+}
