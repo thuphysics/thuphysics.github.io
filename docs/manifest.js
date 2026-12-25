@@ -1,11 +1,11 @@
 export const packs = {
   "tsinghua": {
-    "filename": "tsinghua-308d11fc2598.bin",
-    "hash": "308d11fc25982f1e890536cc50964c2cc66db4b02994d4786c61f33801d3c65a"
+    "filename": "tsinghua-1c4b7da53262.bin",
+    "hash": "1c4b7da5326227da5dd09f00b99a47f7e452b5ab89d4c5128e578c3db78baeb9"
   },
   "workbook": {
-    "filename": "workbook-7a9a4c6d7a86.bin",
-    "hash": "7a9a4c6d7a86f4ecc8f787d8fad0e89831feac0db1dd85538712e7ec3025ca78"
+    "filename": "workbook-0cef56d08ceb.bin",
+    "hash": "0cef56d08ceb39447bd0def560e31911e1b7c7a645243cd24e7d665cdbc86638"
   },
   "exams": {
     "filename": "exams-b5156599242e.bin",
