@@ -5,20 +5,21 @@
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>清格物 · 经典题库 · 模拟习题 · 考试真题</title>
+    <title>清格物 · 经典题库 · 模拟习题 · 考试真题 · 复习讲义</title>
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./review.css" />
     <link rel="stylesheet" href="./account.css" />
     <link rel="stylesheet" href="./community.css" />
+    <link rel="stylesheet" href="./handouts.css" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="./physics-icon.svg" />
-    <script type="module" src="./main.js"></script>
+    <script type="module" src="./main.js?v=handouts1"></script>
   </head>
   <body>
     <header>
       <div class="shell">
         <img class="logo" src="./physics-icon.svg" width="44" height="44" alt="" />
         <b class="brand">清格物</b>
-        <nav id="sources" aria-label="选择题库">
+        <nav id="sources" aria-label="题库与讲义">
           <a href="#tsinghua" aria-current="page" aria-label="经典题库">
             经典题库
             <small>…</small>
@@ -31,6 +32,7 @@
             考试真题
             <small>… 卷</small>
           </a>
+          <a href="#handouts" aria-label="复习讲义">复习讲义</a>
         </nav>
         <div class="spacer"></div>
         <nav id="reviewLinks" aria-label="复习记录">
@@ -149,6 +151,35 @@
         </article>
       </section>
     </main>
+    <section id="handouts" class="shell" role="main" aria-labelledby="handoutsTitle" hidden>
+      <div class="handout-head">
+        <div>
+          <h1 id="handoutsTitle">复习讲义</h1>
+          <p id="handoutCount">无需登录，可直接预览和下载</p>
+          <p id="uploadHint" hidden>上传即公开，每份 PDF 限 20&nbsp;MB。</p>
+        </div>
+        <button id="uploadPdf" class="primary" hidden>上传讲义</button>
+        <input type="file" id="selectPdf" accept=".pdf,application/pdf" hidden />
+      </div>
+      <div id="handoutNotice" role="status"></div>
+      <div id="handoutList"></div>
+    </section>
+    <dialog id="pdfView" aria-labelledby="pdfName">
+      <div class="pdf-bar">
+        <b id="pdfName"></b>
+        <button id="pdfSave">下载</button>
+        <button id="pdfClose" aria-label="关闭预览" autofocus>关闭</button>
+      </div>
+      <div id="pdfPage"><p id="pdfStatus" role="status"></p><canvas id="pdfCanvas" hidden></canvas></div>
+      <div class="pdf-bar pdf-controls">
+        <button id="pdfPrev">上一页</button>
+        <label><input id="pdfNumber" type="number" min="1" inputmode="numeric" aria-label="跳转页码" /> / <span id="pdfTotal"></span></label>
+        <button id="pdfNext">下一页</button>
+        <button id="pdfLess" aria-label="缩小">−</button>
+        <button id="pdfScale" aria-label="重置缩放">100%</button>
+        <button id="pdfMore" aria-label="放大">＋</button>
+      </div>
+    </dialog>
     <dialog id="account" aria-label="我的账号">
       <div class="account-top">
         <div><b id="displayName"></b><small id="accountMail"></small></div>

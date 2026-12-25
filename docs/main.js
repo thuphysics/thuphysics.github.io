@@ -16,6 +16,7 @@ import { examHome, examLocation, initExams, showExams, cancelSheet } from './exa
 import { get, onListsChanged, initProgress } from './progress.js';
 import { initFeedback } from './community.js';
 import { initAccount } from './account.js';
+import { initHandouts } from './handouts.js';
 import { initReview, questionActions, reviewBar, syncQuestionActions, toggleQuestionList } from './review.js';
 import {
   chooseOption, clearAnswers, gradeAnswer, gradeLabel, hasAnswer,
@@ -45,6 +46,7 @@ async function start() {
     el.textContent = i === 2 ? libraries[i].papers.length + ' 卷' : libraries[i].count;
   });
   const guest = !api.user;
+  const handouts = initHandouts(api.user?.role === 'admin');
   if (guest && libraries.length !== 1) throw Error('请刷新页面以更新登录状态。');
   let selectedBook = -1,
     catalog,
@@ -97,7 +99,7 @@ async function start() {
     button.onclick=()=>location.assign('./login.html');
   } else initAccount({visit,openReview});
   onListsChanged((event) => {
-    if (event.detail !== 'external' || $('area').inert || $('list').inert) return;
+    if (selectedBook < 0 || event.detail !== 'external' || $('area').inert || $('list').inert) return;
     if (tab === '错题' || tab === '收藏') query({ keepId: now?.id, keepAnswer: answer });
     else {
       if (now?.stem) syncQuestionActions($('area'), now);
@@ -105,12 +107,12 @@ async function start() {
     }
   });
   function updatePractice() {
-    if ($('list').inert || $('area').inert) return;
+    if (selectedBook < 0 || $('list').inert || $('area').inert) return;
     if (tab !== '全部') query({ keepId: now?.id, keepAnswer: answer });
     else render();
   }
   onAnswerChange((ids) => {
-    if ($('list').inert) return;
+    if (selectedBook < 0 || $('list').inert) return;
     const currentChanged = now && ids.has(now.id);
     if (currentChanged) answer = !!get(now).grade;
     if (isProgressTab()) {
@@ -142,6 +144,26 @@ async function start() {
   }
   function switchLibrary(review = null) {
     const requested=location.hash.slice(1);
+    if (requested === 'handouts') {
+      cancelSheet();
+      hideExamSide();
+      $('dlg').close();
+      $('review').close();
+      document.body.dataset.library = requested;
+      document.title = '复习讲义 · 清格物';
+      document.querySelector('#sources [aria-current]')?.removeAttribute('aria-current');
+      document.querySelector('#sources a[href="#handouts"]').setAttribute('aria-current','page');
+      handouts.open();
+      window.scrollTo(0,0);
+      return;
+    }
+    if (!$('handouts').hidden) {
+      handouts.close();
+      if (selectedBook >= 0) {
+        document.body.dataset.library = slug();
+        heading();
+      }
+    }
     if (guest && ['workbook','exams'].includes(requested)) {
       history.replaceState(null,'','#tsinghua');
       if (selectedBook < 0) switchLibrary();
@@ -834,7 +856,9 @@ async function start() {
     '<p>点「重做」可重新作答当前题。点「清除记录」只清除本人当前目录内的答题记录，保留错题和收藏。登录后，记录随账号同步，点「我的」查看学习中心。游客记录只保存在当前浏览器。</p>' +
     '<p>每道题右上角可以收藏、加入错题或提交反馈。登录后在「我的」中选择「联系我们」，可以发送建议或分享资料。点顶部「错题本」或「收藏夹」查看三套题库的记录。点「移除」可从错题本移出该题，保留作答和收藏。选一道题进入复习，用题号右侧的按钮切换题目。点「退出复习」回到普通练习。</p>';
   $('help').onclick = () =>
-    selectedBook === 2
+    !$('handouts').hidden
+      ? showDialog('复习讲义','<p>讲义可以直接预览或下载。预览时可输入页码跳转，用左右方向键翻页，点击缩放百分比恢复整页显示。</p>')
+      : selectedBook === 2
       ? showDialog(
           '考试真题',
           reviewHelp +
@@ -852,6 +876,7 @@ async function start() {
         );
   document.addEventListener('keydown', (e) => {
     if (
+      !$('handouts').hidden ||
       document.querySelector('dialog[open]') ||
       (selectedBook === 2 && examHome) ||
       e.target.matches('input,textarea,select') ||

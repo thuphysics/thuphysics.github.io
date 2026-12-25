@@ -1,3 +1,7 @@
+PDF.js (pdfjs-dist 6.5.438), Mozilla and contributors
+https://github.com/mozilla/pdf.js
+Apache License 2.0, see LICENSE_PDFJS.txt
+
 @supabase/supabase-js
 MIT License
 
