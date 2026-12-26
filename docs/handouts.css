@@ -11,6 +11,9 @@ body[data-library="handouts"] :is(main.shell,#guestNote,#menu),
 #handoutList {display:grid;gap:14px}
 .handout {border:1px solid var(--line);background:white;border-radius:15px;padding:24px;gap:20px}
 .handout-body {flex:1;min-width:0}
+.handout-info {display:flex;align-items:center;flex-wrap:wrap;gap:5px 18px}
+.handout-video {display:inline-flex;align-items:center;gap:5px;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.handout-video:hover {text-decoration-thickness:2px}
 #handouts h2 {font-size:18px;overflow-wrap:anywhere}
 .handout-actions {gap:8px}
 .handout-actions button {padding:8px 20px;white-space:nowrap}

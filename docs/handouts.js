@@ -3,6 +3,7 @@ import { connection } from './auth.js';
 
 const storage = async () => (await connection()).storage.from('qgw-handouts');
 const limit = 20 * 1024 * 1024;
+const opticsVideo = 'https://cloud.tsinghua.edu.cn/d/aea1d0c55e4f4a8ea92c/';
 
 // Storage keys must be ASCII. Keep the original title and page count with the
 // object so an upload or deletion never needs a second, separate index write.
@@ -186,9 +187,12 @@ export function initHandouts(admin) {
     $('handoutCount').textContent = '共 '+files.length+' 份 · 无需登录，可直接预览和下载';
     list.innerHTML = files.map(({title,pages,size},i)=>{
       const info = ['PDF', pages && pages+' 页', size && (size/1048576).toFixed(2)+' MB'].filter(Boolean);
+      const video = title === '大物2期末复习（光学+量子）'
+        ? `<a class="handout-video" href="${opticsVideo}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 5.8 14 10 8 14.2Z" fill="currentColor"/></svg>讲解视频</a>`
+        : '';
       return `<article class="handout" data-index="${i}">
         <span class="pdf-icon" aria-hidden="true">PDF</span>
-        <div class="handout-body"><h2>${esc(title)}</h2><p>${info.join('　·　')}</p></div>
+        <div class="handout-body"><h2>${esc(title)}</h2><p class="handout-info"><span>${info.join('　·　')}</span>${video}</p></div>
         <div class="handout-actions">
           <button class="primary" data-action="preview" aria-haspopup="dialog">预览</button>
           <button class="plain" data-action="save">下载</button>

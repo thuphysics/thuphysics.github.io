@@ -1,19 +1,19 @@
 export const packs = {
   "tsinghua": {
-    "filename": "tsinghua-1c4b7da53262.bin",
-    "hash": "1c4b7da5326227da5dd09f00b99a47f7e452b5ab89d4c5128e578c3db78baeb9"
+    "filename": "tsinghua-35436dc5a805.bin",
+    "hash": "35436dc5a805160fbf3bf647ee8d2f5a53d39a0148182611df23a3e51db50608"
   },
   "workbook": {
-    "filename": "workbook-0cef56d08ceb.bin",
-    "hash": "0cef56d08ceb39447bd0def560e31911e1b7c7a645243cd24e7d665cdbc86638"
+    "filename": "workbook-e40cfb39882d.bin",
+    "hash": "e40cfb39882d28442881d7854fb09b4edf5f8a570eb34d94be6c59d458334c3e"
   },
   "exams": {
-    "filename": "exams-b5156599242e.bin",
-    "hash": "b5156599242e5b02b131ea681e8185af1ce50734d3ddc03ba82df4777ff6dedb"
+    "filename": "exams-98c5a3f86c18.bin",
+    "hash": "98c5a3f86c188091665bca3e2bb3394f51eb913bd72708a042dea7108acaa3dd"
   },
   "guest": {
-    "filename": "guest-d85e441d2c28.bin",
-    "hash": "d85e441d2c28990d92b9fa024bbe894c62098e6e7b654a8d675cc754cb315cd2"
+    "filename": "guest-8fe4a5ee16c0.bin",
+    "hash": "8fe4a5ee16c004a54281cfe9bf7b40f0f61e7d133ca3724b2e4695fd88e942a0"
   },
   "catalog": {
     "filename": "catalog-6607563ddbfa.bin",
